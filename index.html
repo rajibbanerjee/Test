@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 10 Calculation Trainer</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.65);
+      --accent: #7dd3fc;
+      --ok: #34d399;
+      --bad: #fb7185;
+      --shadow: 0 18px 60px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 10% 0%, rgba(125,211,252,0.18), transparent 55%),
+                  radial-gradient(900px 700px at 90% 20%, rgba(52,211,153,0.12), transparent 55%),
+                  radial-gradient(900px 700px at 60% 100%, rgba(251,113,133,0.10), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 22px;
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 980px) {
+      .page { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      border: 1px solid rgba(255,255,255,0.10);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 16px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0,0,0,0.12);
+    }
+
+    .title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .topStats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 34px;
+    }
+
+    .pill strong { color: var(--text); font-weight: 650; }
+
+    .content {
+      padding: 16px 18px 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .controls .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.18);
+      color: var(--text);
+      outline: none;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: rgba(125,211,252,0.75);
+      box-shadow: 0 0 0 3px rgba(125,211,252,0.18);
+    }
+
+    .problemBox {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .problemType {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .problemType .k {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .problemType .v {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .equation {
+      font-size: 34px;
+      font-weight: 750;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 10px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .equation .num {
+      min-width: 92px;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .equation .op { color: rgba(125,211,252,0.90); }
+
+    .answerRow {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: linear-gradient(180deg, rgba(125,211,252,0.22), rgba(125,211,252,0.10));
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.20);
+    }
+
+    button:hover { filter: brightness(1.05); }
+    button:active { transform: translateY(1px); }
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      filter: grayscale(0.1);
+    }
+
+    .btnRow {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btnSecondary {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .feedback {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    .feedback .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.28);
+    }
+
+    .feedback.ok .dot { background: var(--ok); }
+    .feedback.bad .dot { background: var(--bad); }
+
+    /* Right pane */
+    .rightHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .scoreBox {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .scoreMetric {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .scoreMetric .k { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .scoreMetric .v { font-size: 16px; font-weight: 750; }
+
+    .answersGrid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .answersGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 520px) {
+      .answersGrid { grid-template-columns: 1fr; }
+    }
+
+    .ansCard {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background: rgba(0,0,0,0.18);
+    }
+
+    .ansCard .q {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .ansCard .meta {
+      font-size: 12px;
+      color: rgba(255,255,255,0.78);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.20);
+    }
+
+    .badge svg { width: 26px; height: 26px; }
+
+    /* Speedometer */
+    .speedoWrap {
+      display: grid;
+      place-items: center;
+      padding: 10px;
+    }
+
+    .speedo {
+      width: 240px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .speedo .readout {
+      position: absolute;
+      text-align: center;
+      margin-top: 78px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .speedo .readout strong { display:block; font-size: 20px; color: var(--text); margin-bottom: 2px; }
+
+    .tiny {
+      font-size: 11px;
+      color: rgba(255,255,255,0.55);
+    }
+
+    .final {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.04);
+    }
+
+    .final h3 { margin: 0 0 6px; font-size: 14px; }
+    .final p { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+
+    .highlight {
+      color: rgba(125,211,252,0.95);
+      font-weight: 700;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255,255,255,0.10);
+      margin: 12px 0;
+    }
+
+    .srOnly {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- LEFT PANE -->
+    <section class="pane" aria-label="Game panel">
+      <div class="header">
+        <div class="title">
+          <h1>Calculation Trainer</h1>
+          <p>10 questions • speed + accuracy</p>
+        </div>
+        <div class="topStats">
+          <div class="pill" title="Time taken for the current question">
+            ⏱️ <span>Time:</span> <strong id="timeText">0.0s</strong>
+          </div>
+          <div class="pill" title="Question progress">
+            🧩 <span>Round:</span> <strong id="roundText">1 / 10</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="grid">
+          <div class="problemBox">
+            <div class="card">
+              <div class="controls">
+                <div>
+                  <label for="opSelect">Type of problem</label>
+                  <select id="opSelect">
+                    <option value="mul" selected>Multiplication</option>
+                    <option value="add">Addition</option>
+                    <option value="sub">Subtraction</option>
+                    <option value="div">Division</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="baseSelect">Base (close-to)</label>
+                  <select id="baseSelect">
+                    <option value="10">10</option>
+                    <option value="100" selected>100</option>
+                    <option value="1000">1000</option>
+                  </select>
+                </div>
+                <div class="full">
+                  <label for="spreadSelect">Closeness (± spread)</label>
+                  <select id="spreadSelect">
+                    <option value="5">±5</option>
+                    <option value="10" selected>±10</option>
+                    <option value="15">±15</option>
+                    <option value="20">±20</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="problemType">
+                <div>
+                  <div class="k">Current problem</div>
+                  <div class="v" id="problemTypeText">Multiplication</div>
+                </div>
+                <div class="tiny" id="hintText">Numbers close to base 100</div>
+              </div>
+
+              <div class="equation" aria-live="polite">
+                <span class="num" id="aText">93</span>
+                <span class="op" id="opText">×</span>
+                <span class="num" id="bText">98</span>
+              </div>
+
+              <div class="answerRow">
+                <div>
+                  <label for="answerInput">Your answer</label>
+                  <input id="answerInput" type="text" inputmode="numeric" placeholder="Type answer and hit Submit" autocomplete="off" />
+                </div>
+                <button id="submitBtn">Submit</button>
+              </div>
+
+              <div class="btnRow" style="margin-top: 10px;">
+                <button class="btnSecondary" id="restartBtn" disabled>Restart</button>
+              </div>
+
+              <div class="feedback" id="feedback">
+                <span class="dot" aria-hidden="true"></span>
+                <span id="feedbackText">Solve the problem as quickly and accurately as you can.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="speedoWrap">
+              <div class="speedo" style="position: relative;">
+                <svg viewBox="0 0 200 200" width="100%" height="100%" aria-label="Speedometer">
+                  <!-- Track (semi-circle) -->
+                  <path id="track" d="M 30 120 A 70 70 0 0 1 170 120" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="14" stroke-linecap="round" />
+                  <!-- Progress (semi-circle) -->
+                  <path id="progress" d="M 30 120 A 70 70 0 0 1 170 120" fill="none" stroke="rgba(125,211,252,0.80)" stroke-width="14" stroke-linecap="round" stroke-dasharray="220" stroke-dashoffset="220" />
+
+                  <!-- Ticks -->
+                  <g opacity="0.6">
+                    <line x1="30" y1="120" x2="22" y2="120" stroke="rgba(255,255,255,0.18)" stroke-width="3" />
+                    <line x1="65" y1="70" x2="60" y2="62" stroke="rgba(255,255,255,0.18)" stroke-width="3" />
+                    <line x1="100" y1="52" x2="100" y2="42" stroke="rgba(255,255,255,0.18)" stroke-width="3" />
+                    <line x1="135" y1="70" x2="140" y2="62" stroke="rgba(255,255,255,0.18)" stroke-width="3" />
+                    <line x1="170" y1="120" x2="178" y2="120" stroke="rgba(255,255,255,0.18)" stroke-width="3" />
+                  </g>
+
+                  <!-- Needle -->
+                  <g id="needle" transform="translate(100,120) rotate(-90)">
+                    <line x1="0" y1="0" x2="70" y2="0" stroke="rgba(255,255,255,0.90)" stroke-width="4" stroke-linecap="round" />
+                    <circle cx="0" cy="0" r="7" fill="rgba(255,255,255,0.85)" />
+                  </g>
+
+                  <!-- Center label -->
+                  <text x="100" y="150" text-anchor="middle" fill="rgba(255,255,255,0.55)" font-size="10">Response time</text>
+                </svg>
+
+                <div class="readout">
+                  <strong id="speedoValue">0.0s</strong>
+                  <div class="tiny">Target: <span id="targetText">10s</span> • Max: <span id="maxText">30s</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="final" id="finalBox" style="display:none;">
+              <h3>Final grade</h3>
+              <p>
+                You scored <span class="highlight" id="finalScore">0/10</span>.
+                Average time: <span class="highlight" id="finalAvg">0.0s</span>.
+              </p>
+              <p style="margin-top: 6px;">Tip: lower your average time while keeping accuracy high.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANE -->
+    <section class="pane" aria-label="Answers panel">
+      <div class="header">
+        <div class="rightHeader">
+          <div class="title">
+            <h1>Answer Cards</h1>
+            <p>All 10 rounds shown here</p>
+          </div>
+        </div>
+        <div class="topStats">
+          <div class="pill" title="Correct answers">
+            ✅ <span>Correct:</span> <strong id="correctText">0</strong>
+          </div>
+          <div class="pill" title="Accuracy">
+            🎯 <span>Accuracy:</span> <strong id="accText">0%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="scoreBox">
+          <div class="scoreMetric">
+            <div class="k">Best time</div>
+            <div class="v" id="bestTimeText">—</div>
+          </div>
+          <div class="scoreMetric">
+            <div class="k">Average time</div>
+            <div class="v" id="avgTimeText">—</div>
+          </div>
+        </div>
+
+        <div class="answersGrid" id="answersGrid" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- Config ---
+    const TOTAL_ROUNDS = 10;
+    const MAX_TIME = 30;    // seconds for speedometer max
+    const TARGET_TIME = 10; // target seconds
+
+    // --- State ---
+    let round = 1;
+    let a = 0;
+    let b = 0;
+    let correctAnswer = 0;
+    let startTime = 0;
+    let timerId = null;
+    /** @type {{round:number, op:string, a:number, b:number, user:number|null, correct:number, ok:boolean, time:number}[]} */
+    let history = [];
+
+    // --- Elements ---
+    const timeText = document.getElementById('timeText');
+    const roundText = document.getElementById('roundText');
+    const problemTypeText = document.getElementById('problemTypeText');
+    const hintText = document.getElementById('hintText');
+    const aText = document.getElementById('aText');
+    const bText = document.getElementById('bText');
+    const opText = document.getElementById('opText');
+    const answerInput = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const feedback = document.getElementById('feedback');
+    const feedbackText = document.getElementById('feedbackText');
+    const opSelect = document.getElementById('opSelect');
+    const baseSelect = document.getElementById('baseSelect');
+    const spreadSelect = document.getElementById('spreadSelect');
+
+    const answersGrid = document.getElementById('answersGrid');
+    const correctText = document.getElementById('correctText');
+    const accText = document.getElementById('accText');
+    const bestTimeText = document.getElementById('bestTimeText');
+    const avgTimeText = document.getElementById('avgTimeText');
+
+    const progressPath = document.getElementById('progress');
+    const needle = document.getElementById('needle');
+    const speedoValue = document.getElementById('speedoValue');
+    const targetText = document.getElementById('targetText');
+    const maxText = document.getElementById('maxText');
+
+    const finalBox = document.getElementById('finalBox');
+    const finalScore = document.getElementById('finalScore');
+    const finalAvg = document.getElementById('finalAvg');
+
+    // --- Helpers ---
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function opLabel(op) {
+      switch (op) {
+        case 'add': return 'Addition';
+        case 'sub': return 'Subtraction';
+        case 'div': return 'Division';
+        case 'mul':
+        default: return 'Multiplication';
+      }
+    }
+
+    function opSymbol(op) {
+      switch (op) {
+        case 'add': return '+';
+        case 'sub': return '−';
+        case 'div': return '÷';
+        case 'mul':
+        default: return '×';
+      }
+    }
+
+    function randInt(min, max) {
+      // inclusive
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateNearBase(base, spread) {
+      // Avoid generating exactly base too often by giving a slight bias.
+      // But keep it simple.
+      const offset = randInt(-spread, spread);
+      return base + offset;
+    }
+
+    function computeAnswer(op, x, y) {
+      switch (op) {
+        case 'add': return x + y;
+        case 'sub': return x - y;
+        case 'div': return x / y;
+        case 'mul':
+        default: return x * y;
+      }
+    }
+
+    function generateQuestion() {
+      const op = opSelect.value;
+      const base = parseInt(baseSelect.value, 10);
+      const spread = parseInt(spreadSelect.value, 10);
+
+      // For subtraction, keep results mostly reasonable by making a >= b
+      // For division, generate divisible pairs.
+      let x, y;
+
+      if (op === 'div') {
+        // Make integer division: choose y close to base, choose a quotient close to base as well,
+        // then x = y * q.
+        y = generateNearBase(base, spread);
+        y = Math.max(2, y); // avoid divide by 0/1 being too trivial
+        const qBase = base >= 100 ? 10 : base; // keep quotient not huge
+        const q = generateNearBase(qBase, Math.max(2, Math.floor(spread / 2)));
+        x = y * q;
+        correctAnswer = x / y;
+      } else {
+        x = generateNearBase(base, spread);
+        y = generateNearBase(base, spread);
+
+        if (op === 'sub' && y > x) {
+          // swap so answer is non-negative (common in drills)
+          [x, y] = [y, x];
+        }
+
+        correctAnswer = computeAnswer(op, x, y);
+      }
+
+      a = x;
+      b = y;
+
+      // UI
+      problemTypeText.textContent = opLabel(op);
+      hintText.textContent = `Numbers close to base ${base}`;
+      aText.textContent = String(a);
+      bText.textContent = String(b);
+      opText.textContent = opSymbol(op);
+
+      roundText.textContent = `${round} / ${TOTAL_ROUNDS}`;
+
+      // Reset input + feedback
+      answerInput.value = '';
+      answerInput.focus();
+      setFeedbackNeutral('Solve the problem as quickly and accurately as you can.');
+
+      // Timer
+      startTimer();
+    }
+
+    function setFeedbackNeutral(msg) {
+      feedback.classList.remove('ok', 'bad');
+      feedbackText.textContent = msg;
+    }
+
+    function setFeedbackOk(msg) {
+      feedback.classList.remove('bad');
+      feedback.classList.add('ok');
+      feedbackText.textContent = msg;
+    }
+
+    function setFeedbackBad(msg) {
+      feedback.classList.remove('ok');
+      feedback.classList.add('bad');
+      feedbackText.textContent = msg;
+    }
+
+    function startTimer() {
+      stopTimer();
+      startTime = performance.now();
+      timeText.textContent = '0.0s';
+      updateSpeedometer(0);
+
+      timerId = setInterval(() => {
+        const t = (performance.now() - startTime) / 1000;
+        timeText.textContent = `${t.toFixed(1)}s`;
+        updateSpeedometer(t);
+      }, 50);
+    }
+
+    function stopTimer() {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    }
+
+    function updateSpeedometer(seconds) {
+      const t = clamp(seconds, 0, MAX_TIME);
+      const pct = t / MAX_TIME;
+
+      // progress path uses dashoffset; full length approximated by dasharray.
+      // Here dasharray is 220; offset 220 = empty; offset 0 = full.
+      const dashArray = 220;
+      const dashOffset = dashArray * (1 - pct);
+      progressPath.setAttribute('stroke-dasharray', String(dashArray));
+      progressPath.setAttribute('stroke-dashoffset', String(dashOffset));
+
+      // Needle: -90deg at 0s to +90deg at MAX_TIME
+      const angle = -90 + (pct * 180);
+      needle.setAttribute('transform', `translate(100,120) rotate(${angle})`);
+
+      speedoValue.textContent = `${seconds.toFixed(1)}s`;
+      targetText.textContent = `${TARGET_TIME}s`;
+      maxText.textContent = `${MAX_TIME}s`;
+    }
+
+    function iconSVG(ok) {
+      if (ok) {
+        return `
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="rgba(52,211,153,0.95)" d="M9.0 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="rgba(251,113,133,0.95)" d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L12 13.41l-6.89 6.3-1.41-1.42L10.59 12 3.7 5.71l1.41-1.42L12 10.59l4.89-6.3z"/>
+        </svg>`;
+    }
+
+    function renderHistory() {
+      answersGrid.innerHTML = '';
+
+      for (const item of history) {
+        const opSym = opSymbol(item.op);
+        const q = `${item.a} ${opSym} ${item.b}`;
+        const userTxt = (item.user === null || Number.isNaN(item.user)) ? '—' : String(item.user);
+        const meta = `Ans: ${item.correct} • You: ${userTxt} • ${item.time.toFixed(1)}s`;
+
+        const div = document.createElement('div');
+        div.className = 'ansCard';
+        div.innerHTML = `
+          <div class="badge" aria-hidden="true">${iconSVG(item.ok)}</div>
+          <div>
+            <div class="q">#${item.round} • ${q}</div>
+            <div class="meta">${meta}</div>
+          </div>
+        `;
+        answersGrid.appendChild(div);
+      }
+
+      const correctCount = history.filter(h => h.ok).length;
+      const acc = history.length ? Math.round((correctCount / history.length) * 100) : 0;
+      correctText.textContent = String(correctCount);
+      accText.textContent = `${acc}%`;
+
+      const times = history.map(h => h.time);
+      if (times.length) {
+        const best = Math.min(...times);
+        const avg = times.reduce((s, v) => s + v, 0) / times.length;
+        bestTimeText.textContent = `${best.toFixed(1)}s`;
+        avgTimeText.textContent = `${avg.toFixed(1)}s`;
+      } else {
+        bestTimeText.textContent = '—';
+        avgTimeText.textContent = '—';
+      }
+    }
+
+    function finishGame() {
+      stopTimer();
+      submitBtn.disabled = true;
+      answerInput.disabled = true;
+      restartBtn.disabled = false;
+      opSelect.disabled = false;
+      baseSelect.disabled = false;
+      spreadSelect.disabled = false;
+
+      const correctCount = history.filter(h => h.ok).length;
+      const avg = history.length ? (history.reduce((s, h) => s + h.time, 0) / history.length) : 0;
+
+      finalScore.textContent = `${correctCount}/${TOTAL_ROUNDS} (${Math.round((correctCount / TOTAL_ROUNDS) * 100)}%)`;
+      finalAvg.textContent = `${avg.toFixed(1)}s`;
+      finalBox.style.display = 'block';
+
+      setFeedbackNeutral(`Game over. Hit Restart to play again.`);
+    }
+
+    function submitAnswer() {
+      if (submitBtn.disabled) return;
+
+      const now = performance.now();
+      const elapsed = (now - startTime) / 1000;
+      stopTimer();
+
+      const raw = answerInput.value.trim();
+      const userVal = raw === '' ? null : Number(raw);
+
+      const op = opSelect.value;
+      const isOk = (userVal !== null && Number.isFinite(userVal) && userVal === correctAnswer);
+
+      history.push({
+        round,
+        op,
+        a,
+        b,
+        user: userVal,
+        correct: correctAnswer,
+        ok: isOk,
+        time: elapsed
+      });
+
+      renderHistory();
+
+      if (isOk) {
+        setFeedbackOk(`Correct! (${elapsed.toFixed(1)}s) Next problem…`);
+      } else {
+        setFeedbackBad(`Not quite. Correct answer: ${correctAnswer}. (${elapsed.toFixed(1)}s) Next problem…`);
+      }
+
+      // Move to next round or finish
+      if (round >= TOTAL_ROUNDS) {
+        finishGame();
+        return;
+      }
+
+      round += 1;
+
+      // Brief pause so feedback is visible
+      setTimeout(() => {
+        generateQuestion();
+      }, 450);
+    }
+
+    function restart() {
+      stopTimer();
+      history = [];
+      round = 1;
+      submitBtn.disabled = false;
+      answerInput.disabled = false;
+      restartBtn.disabled = true;
+      finalBox.style.display = 'none';
+
+      renderHistory();
+      timeText.textContent = '0.0s';
+      updateSpeedometer(0);
+      roundText.textContent = `${round} / ${TOTAL_ROUNDS}`;
+
+      generateQuestion();
+    }
+
+    function lockSettingsWhilePlaying() {
+      // Prevent mid-question changes that can confuse scoring.
+      opSelect.disabled = true;
+      baseSelect.disabled = true;
+      spreadSelect.disabled = true;
+    }
+
+    // --- Events ---
+    submitBtn.addEventListener('click', () => submitAnswer());
+    restartBtn.addEventListener('click', () => restart());
+
+    answerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitAnswer();
+    });
+
+    // If user changes settings, restart fresh (best UX).
+    [opSelect, baseSelect, spreadSelect].forEach(el => {
+      el.addEventListener('change', () => {
+        // If already playing (history exists or round not 1), restart.
+        if (history.length > 0 || round !== 1) {
+          restart();
+        }
+      });
+    });
+
+    // Start game
+    function init() {
+      renderHistory();
+      restartBtn.disabled = true;
+      finalBox.style.display = 'none';
+
+      // Ensure settings are enabled before starting first question,
+      // then lock them after question is generated.
+      opSelect.disabled = false;
+      baseSelect.disabled = false;
+      spreadSelect.disabled = false;
+
+      generateQuestion();
+      lockSettingsWhilePlaying();
+
+      // After each new question is generated we lock settings again.
+      // (generateQuestion doesn't lock; so hook into timer start)
+      const originalStartTimer = startTimer;
+      startTimer = function() {
+        lockSettingsWhilePlaying();
+        originalStartTimer();
+      };
+    }
+
+    // Minor: patching startTimer after declaration; rebind helpers properly
+    // by re-running generateQuestion once.
+    (function() {
+      // Do a clean init without patching first
+      renderHistory();
+      restartBtn.disabled = true;
+      finalBox.style.display = 'none';
+
+      // Patch startTimer safely
+      const _startTimer = startTimer;
+      startTimer = function() {
+        lockSettingsWhilePlaying();
+        _startTimer();
+      };
+
+      // Start
+      generateQuestion();
+    })();
+
+    // Unlock settings when game ends
+    const _finishGame = finishGame;
+    finishGame = function() {
+      _finishGame();
+      opSelect.disabled = false;
+      baseSelect.disabled = false;
+      spreadSelect.disabled = false;
+    };
+
+    // Also unlock on restart before first question
+    const _restart = restart;
+    restart = function() {
+      opSelect.disabled = false;
+      baseSelect.disabled = false;
+      spreadSelect.disabled = false;
+      _restart();
+    };
+
+  </script>
+</body>
+</html>
